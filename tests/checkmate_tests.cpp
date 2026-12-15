@@ -897,7 +897,14 @@ private slots:
         };
         // Every set in turn and back to the first: its pieces stand where they stood.
         for (int set : {1,2,3,0}) { backend.setPieceSet(set); QTest::qWait(400); }
-        const double away=differs(window->grabWindow());
+        // Piece swaps rebuild scene geometry asynchronously; on a loaded CI
+        // container 400 ms is not always enough, so poll until the frame
+        // settles instead of asserting on a single grab.
+        double away=1;
+        for (int attempt=0; attempt<30 && away>=.01; ++attempt) {
+            QTest::qWait(300);
+            away=differs(window->grabWindow());
+        }
         QVERIFY2(away<.01,qPrintable(QString("%1 of the frame changed after a round of sets").arg(away)));
     }
 
