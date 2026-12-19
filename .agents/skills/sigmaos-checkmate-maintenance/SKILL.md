@@ -1,6 +1,6 @@
 ---
 name: sigmaos-checkmate-maintenance
-description: Maintain SigmaOS-checkmate (sigmaos): Maintain SigmaOS-checkmate implementation, tests, security, and SigmaOS fleet parity.
+description: "Maintain SigmaOS-checkmate (sigmaos): Maintain SigmaOS-checkmate implementation, tests, security, and SigmaOS fleet parity."
 ---
 
 # SigmaOS-checkmate Maintenance & Parity Skill
