@@ -1,56 +1,101 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #![forbid(unsafe_code)]
+#![deny(clippy::all)]
+//! sigmaos-checkmate — host readiness and policy checklist verifier.
+
+use std::env;
+use std::path::Path;
 use std::process::ExitCode;
-pub struct State {
-    pub running: bool,
+
+const USAGE: &str = "usage: sigmaos-checkmate <command> [args]\n\
+commands:\n\
+  check-paths [path...]     verify required paths exist (exits 1 if any missing)\n\
+  os-release [path]         validate /etc/os-release style KEY=VALUE file";
+
+fn check_paths(paths: &[&str]) -> Vec<String> {
+    paths
+        .iter()
+        .filter(|p| !Path::new(p).exists())
+        .map(|p| (*p).to_string())
+        .collect()
 }
-impl State {
-    pub const fn new() -> Self {
-        Self { running: false }
-    }
-    pub fn start(&mut self) -> Result<(), &'static str> {
-        if self.running {
-            return Err("already running");
+
+fn validate_os_release(text: &str) -> Result<(), String> {
+    let mut has_id = false;
+    let mut has_name = false;
+    for raw in text.lines() {
+        let line = raw.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
         }
-        self.running = true;
-        Ok(())
-    }
-    pub fn stop(&mut self) -> Result<(), &'static str> {
-        if !self.running {
-            return Err("not running");
+        if let Some((k, v)) = line.split_once('=') {
+            if k.trim() == "ID" && !v.trim().is_empty() {
+                has_id = true;
+            }
+            if (k.trim() == "NAME" || k.trim() == "PRETTY_NAME") && !v.trim().is_empty() {
+                has_name = true;
+            }
         }
-        self.running = false;
-        Ok(())
     }
-}
-impl Default for State {
-    fn default() -> Self {
-        Self::new()
+    if !has_id || !has_name {
+        return Err("os-release must define non-empty ID and NAME/PRETTY_NAME".to_string());
     }
+    Ok(())
 }
 
 fn main() -> ExitCode {
-    println!("SigmaOS v0.1.0");
-    ExitCode::SUCCESS
-}
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn start_stop() {
-        let mut s = State::new();
-        s.start().unwrap();
-        s.stop().unwrap();
-    }
-    #[test]
-    fn double_start_fails() {
-        let mut s = State::new();
-        s.start().unwrap();
-        assert!(s.start().is_err());
-    }
-    #[test]
-    fn stop_when_stopped_fails() {
-        let mut s = State::new();
-        assert!(s.stop().is_err());
+    let args: Vec<String> = env::args().skip(1).collect();
+    let Some(cmd) = args.first().map(String::as_str) else {
+        eprintln!("{USAGE}");
+        return ExitCode::from(2);
+    };
+    match cmd {
+        "-h" | "--help" => {
+            println!("{USAGE}");
+            ExitCode::SUCCESS
+        }
+        "check-paths" => {
+            let defaults = ["/etc/os-release", "/proc", "/usr/bin"];
+            let refs: Vec<&str> = if args.len() > 1 {
+                args[1..].iter().map(String::as_str).collect()
+            } else {
+                defaults.to_vec()
+            };
+            let missing = check_paths(&refs);
+            if missing.is_empty() {
+                println!("ok: {} path(s) present", refs.len());
+                ExitCode::SUCCESS
+            } else {
+                for m in missing {
+                    eprintln!("missing: {m}");
+                }
+                ExitCode::FAILURE
+            }
+        }
+        "os-release" => {
+            let path = args.get(1).map(String::as_str).unwrap_or("/etc/os-release");
+            let text = match std::fs::read_to_string(path) {
+                Ok(t) => t,
+                Err(e) => {
+                    eprintln!("sigmaos-checkmate: {path}: {e}");
+                    return ExitCode::FAILURE;
+                }
+            };
+            match validate_os_release(&text) {
+                Ok(()) => {
+                    println!("valid: {path}");
+                    ExitCode::SUCCESS
+                }
+                Err(e) => {
+                    eprintln!("sigmaos-checkmate: {e}");
+                    ExitCode::FAILURE
+                }
+            }
+        }
+        other => {
+            eprintln!("sigmaos-checkmate: unknown command '{other}'");
+            eprintln!("{USAGE}");
+            ExitCode::from(2)
+        }
     }
 }
