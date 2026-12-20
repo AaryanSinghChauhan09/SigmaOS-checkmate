@@ -1,6 +1,6 @@
 # SigmaOS-checkmate
 
-SigmaOS -checkmate component.
+> Forked from SigmaOS/checkmate (MIT). See `SIGMAOS_FORK.md`.
 
 ## Overview
 
