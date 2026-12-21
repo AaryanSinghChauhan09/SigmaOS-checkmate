@@ -7,17 +7,17 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 ## Current working status
 
 - **Component:** SigmaOS-checkmate
-- **Description:** SigmaOS checkmate component (upstream: omacom/checkmate)
+- **Description:** 3D chess game for SigmaOS — C++/Qt Quick 3D, local two-player and built-in opponent, four sculpted sets
 - **Implementation:** Rust — 2 source file(s), ~149 LOC + 1 shell script(s), ~79 LOC
 - **Language:** rust · **Maturity:** implemented
 - **Tests:** `tests/` present · **CI workflows:** 2
-- **Last commit:** docs(skill): sync skills/ mirror with filled .agents status (2026-12-21)
+- **Last commit:** docs: normalize fork attribution + refresh README/wiki identity (2026-12-21)
 - **Working tree:** clean
 
 ## Connection status
 
 - **Origin:** https://github.com/AaryanSinghChauhan09/SigmaOS-checkmate.git
-- **Unpushed commits:** 1
+- **Unpushed commits:** 0
 - **Registry:** declared in COMPONENTS.toml
 - **Interconnect:** `tools-sigmaos.sh` present
 - **Provides:** —
