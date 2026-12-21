@@ -1,6 +1,6 @@
 # SigmaOS-checkmate Component Wiki
 
-SigmaOS SigmaOS-checkmate component
+3D chess game for SigmaOS — C++/Qt Quick 3D, local two-player and built-in opponent, four sculpted sets
 
 ## Overview
 
