@@ -1,7 +1,5 @@
 # SigmaOS checkmate
 
-> Forked from SigmaOS/checkmate (MIT). See `SIGMAOS_FORK.md`.
-
 ![Checkmate with the Moss & Myth set, four moves into a game](screenshots/checkmate.webp)
 
 3D chess for SigmaOS. Play a friend on the same computer or the built-in opponent, on four original sculpted sets. Built with C++ and Qt Quick 3D, following SigmaOS's theme and language.

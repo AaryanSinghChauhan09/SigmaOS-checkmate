@@ -1,7 +1,5 @@
 # SigmaOS-checkmate
 
-> Forked from SigmaOS/checkmate (MIT). See `SIGMAOS_FORK.md`.
-
 ## Overview
 
 `SigmaOS-checkmate` is a SigmaOS component repository. It follows the fleet-wide

@@ -1,6 +1,6 @@
 [component]
 name = "checkmate"
-description = "SigmaOS checkmate component (upstream: omacom/checkmate)"
+description = "3D chess game for SigmaOS — C++/Qt Quick 3D, local two-player and built-in opponent, four sculpted sets"
 id = "sigmaos-checkmate"
 kind = "component"
 license = "GPL-3.0-or-later"
