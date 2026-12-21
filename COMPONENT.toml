@@ -1,6 +1,6 @@
 [component]
 name = "checkmate"
-description = "> Forked from SigmaOS/checkmate (MIT). See `SIGMAOS_FORK.md`"
+description = "SigmaOS checkmate component (upstream: omacom/checkmate)"
 id = "sigmaos-checkmate"
 kind = "component"
 license = "GPL-3.0-or-later"
