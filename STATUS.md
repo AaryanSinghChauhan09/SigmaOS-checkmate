@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** Chess rules engine (omacom/checkmate port) — movegen, check/mate, FEN
+- **Description:** 3D chess game for SigmaOS — C++/Qt Quick 3D, local two-player and built-in opponent, four sculpted sets
 - **Working State:** **Implemented (Tests Missing/Unverified)**
 - **Component Metadata:** Name `checkmate` · Version `0.1.0` · Kind `component` · Category `sigmaos`
 - **Declared Maturity:** `Unspecified` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No
