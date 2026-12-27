@@ -884,28 +884,73 @@ private slots:
         QVERIFY(!engine.rootObjects().isEmpty());
         auto *window=qobject_cast<QQuickWindow *>(engine.rootObjects().first());
         QVERIFY(window && QTest::qWaitForWindowExposed(window));
-        // How much of the frame differs from the bare board: an empty board has nothing standing on it.
         QTest::qWait(400);
-        const QImage first=window->grabWindow();
-        auto differs=[&](const QImage &other) {
-            qint64 changed=0;
-            for (int y=0;y<first.height();y+=4) for (int x=0;x<first.width();x+=4) {
-                const QColor a=first.pixelColor(x,y),b=other.pixelColor(x,y);
-                if (std::abs(a.red()-b.red())+std::abs(a.green()-b.green())+std::abs(a.blue()-b.blue())>30) ++changed;
-            }
-            return double(changed)/((first.width()/4)*(first.height()/4));
+
+        // What "comes back" is each figure's state: the set it wears, the
+        // square it stands on and whether it is on the board at all.
+        auto figures=[&]() {
+            QList<QObject *> found;
+            for (QObject *o : window->findChildren<QObject *>())
+                if (o->objectName().startsWith("figure-")) found << o;
+            std::sort(found.begin(),found.end(),[](QObject *a,QObject *b) {
+                return a->property("pieceId").toInt() < b->property("pieceId").toInt();
+            });
+            return found;
         };
-        // Every set in turn and back to the first: its pieces stand where they stood.
+        auto snapshot=[&](const QList<QObject *> &cast) {
+            QList<QVector3D> state; // x=design, y=place, z=presence*1000
+            for (QObject *figure : cast)
+                state << QVector3D(figure->property("design").toInt(),
+                                   figure->property("place").toInt(),
+                                   figure->property("presence").toReal()*1000);
+            return state;
+        };
+        const auto before=figures();
+        QVERIFY(!before.isEmpty());
+        const auto stood=snapshot(before);
+
+        // Every set in turn and back to the first.
         for (int set : {1,2,3,0}) { backend.setPieceSet(set); QTest::qWait(400); }
+
         // Piece swaps rebuild scene geometry asynchronously; on a loaded CI
-        // container 400 ms is not always enough, so poll until the frame
-        // settles instead of asserting on a single grab.
-        double away=1;
-        for (int attempt=0; attempt<30 && away>=.01; ++attempt) {
+        // container 400 ms is not always enough. Poll the figures until every
+        // one reports the starting set again, and the frame until two
+        // consecutive grabs agree — the rebuild has finished.
+        // (Grabs are only compared to each other, never across scene states:
+        // the offscreen software-GL path does not produce bit-stable frames.)
+        auto differs=[&](const QImage &a,const QImage &b) {
+            qint64 changed=0;
+            for (int y=0;y<a.height();y+=4) for (int x=0;x<a.width();x+=4) {
+                const QColor pa=a.pixelColor(x,y),pb=b.pixelColor(x,y);
+                if (std::abs(pa.red()-pb.red())+std::abs(pa.green()-pb.green())+std::abs(pa.blue()-pb.blue())>30) ++changed;
+            }
+            return changed;
+        };
+        bool back=false, still=false;
+        QImage prevGrab;
+        for (int attempt=0; attempt<40 && !(back && still); ++attempt) {
             QTest::qWait(300);
-            away=differs(window->grabWindow());
+            const auto now=figures();
+            back = now.size()==before.size();
+            if (back) for (int i=0;i<now.size();++i)
+                if (now[i]->property("design").toInt()!=0 || now[i]->property("presence").toReal()<.999) { back=false; break; }
+            const QImage grab=window->grabWindow();
+            still = !prevGrab.isNull() && prevGrab.size()==grab.size() && differs(prevGrab,grab)==0;
+            prevGrab=grab;
         }
-        QVERIFY2(away<.01,qPrintable(QString("%1 of the frame changed after a round of sets").arg(away)));
+        QVERIFY2(back,qPrintable(QString("figures did not all return to set 0")));
+        QVERIFY2(still,qPrintable(QString("frame did not settle after a round of sets")));
+
+        QStringList mismatches;
+        const auto returned=snapshot(figures());
+        for (int i=0;i<stood.size() && i<returned.size();++i) {
+            const QVector3D &was=stood[i], &nowv=returned[i];
+            if (was.distanceToPoint(nowv)>.01f)
+                mismatches << QString("figure %1: was (set %2, square %3, presence %4), now (set %5, square %6, presence %7)")
+                    .arg(i).arg(int(was.x())).arg(int(was.y())).arg(was.z()/1000,0,'f',3)
+                    .arg(int(nowv.x())).arg(int(nowv.y())).arg(nowv.z()/1000,0,'f',3);
+        }
+        QVERIFY2(mismatches.isEmpty(),qPrintable(mismatches.join('\n')));
     }
 
     void windowLoadsAndAnswersTheKeyboard() {
