@@ -89,7 +89,7 @@ Section: utils
 Priority: optional
 Depends: libc6
 Description: 3D chess game for SigmaOS — C++/Qt Quick 3D, local two-player and built-in opponent, four sculpted sets
- 3D chess game for SigmaOS — C++/Qt Quick 3D, local two-player and built-in opponent, four sculpted sets
+ SigmaOS component: 3D chess game for SigmaOS — C++/Qt Quick 3D, local two-player and built-in opponent, four sculpted sets
 CTL
 
 PKG_DESC="$(sed -n 's/^Description: //p' "${STAGE}/DEBIAN/control" | head -1)"
