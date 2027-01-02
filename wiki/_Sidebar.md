@@ -2,6 +2,7 @@
 
 - [Home](Home.md)
 - [checkmate_Wiki](checkmate_Wiki.md) — SigmaOS-checkmate Component Wiki
+- [Development-Plan](Development-Plan.md) — SigmaOS-checkmate — Development Plan
 - [Regression-matrix](Regression-matrix.md) — SigmaOS-SigmaOS-checkmate — Regression Matrix
 - [SIGMAOS-CHECKMATE_Wiki](SIGMAOS-CHECKMATE_Wiki.md) — SigmaOS-SigmaOS-checkmate Component Wiki
 
