@@ -1,0 +1,1 @@
+**SigmaOS-checkmate** · [Repository](https://github.com/AaryanSinghChauhan09/SigmaOS-checkmate) · [Issues](https://github.com/AaryanSinghChauhan09/SigmaOS-checkmate/issues) · [SigmaOS Wiki](https://github.com/AaryanSinghChauhan09/SigmaOS/wiki)
